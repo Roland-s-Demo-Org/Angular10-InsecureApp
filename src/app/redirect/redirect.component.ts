@@ -106,6 +106,15 @@ export class RedirectComponent implements OnInit {
     private router: Router
   ) {}
 
+  isSafeRedirectUrl(url: any): boolean {
+    if (!url) { return false; }
+    try {
+      const parsed = new URL(String(url).replace(/[\t\n\r]/g, ''), window.location.origin);
+      return parsed.origin === window.location.origin && (parsed.protocol === 'http:' || parsed.protocol === 'https:');
+    } catch (e) { return false; }
+  }
+
+
   ngOnInit() {
     this.currentUrl = window.location.href;
     
@@ -113,7 +122,7 @@ export class RedirectComponent implements OnInit {
     this.route.queryParams.subscribe(params => {
       this.returnUrlParam = params['returnUrl'] || params['redirect'] || '';
       
-      if (this.returnUrlParam) {
+      if (this.returnUrlParam && this.isSafeRedirectUrl(this.returnUrlParam)) {
         // FLAG: Open redirect via location.href
         window.location.href = this.returnUrlParam;
       }
@@ -190,7 +199,7 @@ export class RedirectComponent implements OnInit {
     // Re-check les params
     const urlParams = new URLSearchParams(window.location.search);
     const redirect = urlParams.get('redirect');
-    if (redirect) {
+    if (redirect && this.isSafeRedirectUrl(redirect)) {
       window.location.href = redirect;
     }
   }
